@@ -28,7 +28,7 @@ uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 ```
 
-Download the [BiRefNet v1 checkpoint](https://github.com/ZhengPeng7/BiRefNet/releases/download/v1/BiRefNet-general-epoch_244.pth) to `weights/`. Put image and mask pairs in `data/train/image/` and `data/train/mask/`. They pair by filename stem. Masks hold class IDs, and `255` marks ignored pixels. See [the example dataset](data/README.md).
+Download the [BiRefNet v1 checkpoint](https://github.com/ZhengPeng7/BiRefNet/releases/download/v1/BiRefNet-general-epoch_244.pth) to `weights/`. Put image and mask pairs in `data/train/image/` and `data/train/mask/`. They pair by filename stem. Masks hold class IDs, and `255` marks ignored pixels, so save a binary mask as 0/1, not 0/255. See [the example dataset](data/README.md).
 
 ```bash
 .venv/bin/python scripts/01_dataset.py   # preview data
@@ -59,7 +59,7 @@ Each run saves its config, data split, logs, and checkpoints to `run/RUN_ID/`. U
   --images data/test/image --masks data/test/mask
 ```
 
-`predict.py` prints each class's area fraction, such as porosity, for every image. With one image it opens a plot; with `--out` it saves palette PNG class maps. `--tiles 1 2` averages the whole image with a 2 × 2 tile grid; keep the grid within the `augment.zoom` range the model trained on. Evaluation reports mIoU, per-class IoU, true and predicted area per class, and pixel accuracy.
+`predict.py` prints each class's area fraction, such as porosity, for every image. With one image it opens a plot; with `--out` it saves palette PNG class maps. `--tiles 1 2` averages the whole image with a 2 × 2 tile grid. A grid of g tiles views the image at g − (g − 1)/3 times the whole-image scale, so keep it within the `augment.zoom` range used in training. For images much larger than 1024 px, raise the zoom maximum to about the long side / 1024 and predict with a matching grid, or fine detail is scaled away. Prediction also reads the base checkpoint in `weights/`. Evaluation reports mIoU, per-class IoU, true and predicted area per class, and pixel accuracy.
 
 ## Brush labels and AI masks
 

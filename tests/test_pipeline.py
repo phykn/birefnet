@@ -20,8 +20,8 @@ from tests.helpers import Tiny, write, write_labels
 
 
 def use_model(monkeypatch, model=Tiny):
-    monkeypatch.setattr(pipeline, "build_model", lambda cfg: model())
-    monkeypatch.setattr(checkpoint, "build_model", lambda cfg: model())
+    monkeypatch.setattr(pipeline, "build_model", lambda *args: model())
+    monkeypatch.setattr(checkpoint, "build_model", lambda *args: model())
 
 
 def small_config(data, steps=2):
@@ -102,7 +102,7 @@ def test_train_predict_evaluate(tmp_path, monkeypatch, capsys):
     )
     out = capsys.readouterr().out
     assert "pairs: 4" in out and "pixel_accuracy:" in out
-    assert "class_0_pred_area:" in out
+    assert "class_0_pred_area:" in out and "class_0_area_error:" in out
     maps = tmp_path / "maps"
     run_script(
         monkeypatch,
@@ -169,7 +169,7 @@ def test_class_heads_get_a_larger_lr(tmp_path, monkeypatch):
 
 
 def test_early_rejections(tmp_path, monkeypatch):
-    def forbidden(cfg):
+    def forbidden(*args):
         raise AssertionError("model must not be built")
 
     monkeypatch.setattr(pipeline, "build_model", forbidden)

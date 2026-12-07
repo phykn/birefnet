@@ -182,6 +182,10 @@ class Trainer:
 
     def resume(self, path):
         state = torch.load(path, map_location="cpu", weights_only=True)
+        if "optimizer" not in state:
+            raise ValueError(
+                f"{path} has no optimizer state; resume from last.train.pth"
+            )
         saved = parse_config(state["config"])
         if asdict(saved) != asdict(self.cfg):
             raise ValueError("Resume checkpoint config differs from saved config.yaml")

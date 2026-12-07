@@ -48,7 +48,8 @@ def train(resume=None, config=None, runs=ROOT / "run", device=None):
         persistent_workers=cfg.loader.num_workers > 0,
         pin_memory=device.type == "cuda",
     )
-    model = build_model(cfg).to(device)
+    model = build_model(cfg.model.classes, cfg.model.weight, cfg.loss.aux > 0)
+    model = model.to(device)
     if device.type == "mps":
         model.bb.compile(dynamic=False)
     optimizer = build_optimizer(model, cfg)

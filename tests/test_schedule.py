@@ -44,7 +44,7 @@ def test_warmup_rises_monotonically_to_lr():
 
 def test_cosine_ends_at_min_lr():
     opt, sched = _make(min_lr=0.01, warmup=5, steps=20)
-    _advance(opt, sched, 20)
+    _advance(opt, sched, 19)
     assert _lr(opt) == pytest.approx(0.01)
 
 

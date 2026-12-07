@@ -12,6 +12,8 @@ def test_resume(tmp_path):
     t.save()
     expected = {k: v.clone() for k, v in t.model.state_dict().items()}
     restored = make_trainer(tmp_path)
+    with pytest.raises(ValueError, match="last.train.pth"):
+        restored.resume(tmp_path / "weights/last.pth")
     restored.resume(tmp_path / "weights/last.train.pth")
     assert restored.global_step == 1 and restored.best_miou == 0.5
     assert restored.scheduler.state_dict() == t.scheduler.state_dict()

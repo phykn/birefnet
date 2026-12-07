@@ -41,6 +41,8 @@ def main():
         paths = sorted(p for p in files if not p.name.startswith("."))
     else:
         paths = [args.image]
+    if args.out and len({p.stem for p in paths}) != len(paths):
+        parser.error("--out needs unique file stems in --image")
     if args.mask and len(paths) != 1:
         parser.error("--mask needs a single --image file")
     device = torch.device(args.device) if args.device else pick_device()

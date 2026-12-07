@@ -3,7 +3,7 @@ from pathlib import Path
 
 import torch
 
-from ..config import parse_config, resolve
+from ..config import resolve
 from .net import BiRefNet
 
 TRAINED = ("squeeze_module.", "decoder.")
@@ -15,9 +15,9 @@ SEGMENTATION_HEADS = (
 )
 
 
-def build_model(cfg):
-    model = BiRefNet(num_classes=cfg.model.classes, auxiliary=cfg.loss.aux > 0)
-    base = torch.load(resolve(cfg.model.weight), map_location="cpu", weights_only=True)
+def build_model(classes, weight, auxiliary=False):
+    model = BiRefNet(num_classes=classes, auxiliary=auxiliary)
+    base = torch.load(resolve(weight), map_location="cpu", weights_only=True)
     load_base(model, base)
     return model
 
@@ -43,7 +43,8 @@ def load_base(model, base):
 
 def load_model(path, device):
     state = torch.load(path, map_location="cpu", weights_only=True)
-    model = build_model(parse_config(state["config"]))
+    spec = state["config"]["model"]
+    model = build_model(spec["classes"], spec["weight"])
     load_trained(model, state["model"])
     return model.to(device).eval()
 

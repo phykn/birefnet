@@ -30,7 +30,7 @@ def test_real_model_keys_step_and_roundtrip(tmp_path):
     cfg.train.warmup = 0
     cfg.train.accum = 1
     cfg.train.crop = 64
-    model = build_model(cfg)
+    model = build_model(cfg.model.classes, cfg.model.weight, auxiliary=True)
     base = torch.load(resolve(cfg.model.weight), weights_only=True, map_location="cpu")
     current = model.state_dict()
     replaced = []

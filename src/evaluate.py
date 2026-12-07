@@ -35,15 +35,24 @@ def evaluate(model, pairs, tiles=(1,)):
     classes = model.num_classes
     names = ["mask", "label"][: len(pairs[0]) - 1]
     matrices = [torch.zeros(classes, classes, dtype=torch.int64) for _ in names]
+    errors = [torch.zeros(classes, dtype=torch.float64) for _ in names]
     for paths in tqdm(pairs, desc="Evaluating", leave=False):
         image, *targets = read_sample(paths, classes)
         pred = torch.from_numpy(predict(model, image, tiles=tiles)["classes"])
-        for matrix, target in zip(matrices, targets):
-            matrix += count_confusion(pred, torch.from_numpy(target), classes)
+        for matrix, error, target in zip(matrices, errors, targets):
+            confusion = count_confusion(pred, torch.from_numpy(target), classes)
+            matrix += confusion
+            gap = (confusion.sum(0) - confusion.sum(1)).abs()
+            error += gap / max(int(confusion.sum()), 1)
+    scores = [
+        compute_scores(matrix)
+        | {f"class_{i}_area_error": float(v) / len(pairs) for i, v in enumerate(error)}
+        for matrix, error in zip(matrices, errors)
+    ]
     if len(names) == 1:
-        return compute_scores(matrices[0])
+        return scores[0]
     return {
         f"{name}_{key}": value
-        for name, matrix in zip(names, matrices)
-        for key, value in compute_scores(matrix).items()
+        for name, score in zip(names, scores)
+        for key, value in score.items()
     }
