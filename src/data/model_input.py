@@ -1,7 +1,7 @@
-import cv2
-import numpy as np
 from dataclasses import dataclass
 
+import cv2
+import numpy as np
 
 MEAN = np.array([0.485, 0.456, 0.406], dtype=np.float32).reshape(1, 1, 3)
 STD = np.array([0.229, 0.224, 0.225], dtype=np.float32).reshape(1, 1, 3)
@@ -62,8 +62,8 @@ def plan_fit(height, width, size=1024, scale=None):
     )
 
 
-def fit_image(gray, size=1024, fit=None):
-    fit = fit or plan_fit(*gray.shape, size=size)
+def fit_image(gray, fit=None):
+    fit = fit or plan_fit(*gray.shape)
     down = fit.dst_h < gray.shape[0] or fit.dst_w < gray.shape[1]
     interp = cv2.INTER_AREA if down else cv2.INTER_CUBIC
     resized = fit.resize(stretch_contrast(gray), interp)

@@ -18,20 +18,16 @@ data/train/
 data/test/
 data/synthetic/
 local_data/
-weight/
+weights/
 run/
 
 # Local experiment configurations
 /experiments/*.yaml
 /experiments/*.yml
 
-# Local operational docs
-docs/
+# Local agent files
 .claude/
 CLAUDE.md
 
 # Git worktrees
 .worktrees/
-
-# Third-party sample images (web sources, not redistributable)
-samples/

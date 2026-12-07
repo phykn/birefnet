@@ -1,10 +1,7 @@
 import argparse
-import sys
-from pathlib import Path
 
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.config import resolve
 from src.data.io import pair_files
 from src.device import pick_device

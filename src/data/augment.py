@@ -13,12 +13,7 @@ def pick_painted_pixel(label):
     return int(ys[pick]), int(xs[pick])
 
 
-def pick_crop(
-    shape,
-    limits,
-    crop=1024,
-    focus=None,
-):
+def pick_crop(shape, limits, crop, focus):
     height, width = shape
     low, high = limits
     scale = float(np.exp(random.uniform(np.log(low), np.log(high))))

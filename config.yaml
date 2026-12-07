@@ -1,5 +1,5 @@
 model:
-  weight: weight/BiRefNet-general-epoch_244.pth
+  weight: weights/BiRefNet-general-epoch_244.pth
   classes: 4
 
 data:

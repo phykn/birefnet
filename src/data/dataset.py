@@ -1,7 +1,7 @@
 import random
 
 import numpy as np
-from .model_input import fit_image, fit_mask, plan_fit
+
 from .augment import (
     apply_blur,
     apply_gamma,
@@ -13,6 +13,7 @@ from .augment import (
     rotate_flip,
 )
 from .io import read_sample
+from .model_input import fit_image, fit_mask, plan_fit
 
 
 class MaskDataset:

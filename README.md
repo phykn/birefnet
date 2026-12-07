@@ -28,12 +28,12 @@ uv venv .venv
 uv pip install --python .venv/bin/python -r requirements.txt
 ```
 
-Download the [BiRefNet v1 checkpoint](https://github.com/ZhengPeng7/BiRefNet/releases/download/v1/BiRefNet-general-epoch_244.pth) to `weight/`. Put image and mask pairs in `data/train/image/` and `data/train/mask/`. They pair by filename stem. Masks hold class IDs, and `255` marks ignored pixels. See [the example dataset](data/README.md).
+Download the [BiRefNet v1 checkpoint](https://github.com/ZhengPeng7/BiRefNet/releases/download/v1/BiRefNet-general-epoch_244.pth) to `weights/`. Put image and mask pairs in `data/train/image/` and `data/train/mask/`. They pair by filename stem. Masks hold class IDs, and `255` marks ignored pixels. See [the example dataset](data/README.md).
 
 ```bash
 .venv/bin/python scripts/01_dataset.py   # preview data
 .venv/bin/python scripts/02_augment.py   # preview augmentations
-.venv/bin/python run_train.py
+.venv/bin/python train.py
 ```
 
 ## Training
@@ -41,8 +41,8 @@ Download the [BiRefNet v1 checkpoint](https://github.com/ZhengPeng7/BiRefNet/rel
 Defaults live in [`config.yaml`](config.yaml). Override only what you need:
 
 ```bash
-.venv/bin/python run_train.py --config my_overrides.yaml
-.venv/bin/python run_train.py --resume run/RUN_ID/weights/last.train.pth
+.venv/bin/python train.py --config my_overrides.yaml
+.venv/bin/python train.py --resume run/RUN_ID/weights/last.train.pth
 .venv/bin/tensorboard --logdir run
 ```
 
@@ -51,9 +51,9 @@ Each run saves its config, data split, logs, and checkpoints to `run/RUN_ID/`. U
 ## Predict and evaluate
 
 ```bash
-.venv/bin/python scripts/03_predict.py --weight run/RUN_ID/weights/best_miou.pth \
+.venv/bin/python predict.py --weight run/RUN_ID/weights/best_miou.pth \
   --image data/test/image/000001.jpg --tiles 1 3
-.venv/bin/python scripts/04_evaluate.py --weight run/RUN_ID/weights/best_miou.pth \
+.venv/bin/python evaluate.py --weight run/RUN_ID/weights/best_miou.pth \
   --images data/test/image --masks data/test/mask
 ```
 

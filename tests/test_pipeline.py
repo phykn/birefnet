@@ -8,7 +8,7 @@ import pytest
 import torch
 from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
 
-from src import run
+from src import pipeline
 from src.config import load_config, save_config
 from src.data import split
 from src.data.io import pair_files, read_image
@@ -19,7 +19,7 @@ from tests.helpers import Tiny, write, write_labels
 
 
 def use_model(monkeypatch, model=Tiny):
-    monkeypatch.setattr(run, "build_model", lambda cfg: model())
+    monkeypatch.setattr(pipeline, "build_model", lambda cfg: model())
     monkeypatch.setattr(checkpoint, "build_model", lambda cfg: model())
 
 
@@ -39,22 +39,14 @@ def small_config(data, steps=2):
 def train_small(tmp_path, cfg):
     path = tmp_path / "cfg.yaml"
     save_config(cfg, path)
-    return run.train(config=path, runs=tmp_path / "run", device=torch.device("cpu"))
+    return pipeline.train(
+        config=path, runs=tmp_path / "run", device=torch.device("cpu")
+    )
 
 
 def run_script(monkeypatch, name, *args):
     monkeypatch.setattr(sys, "argv", [name, *args])
-    importlib.import_module(f"scripts.{name}").main()
-
-
-def test_typo_before_model(tmp_path, monkeypatch):
-    import run_train
-
-    p = tmp_path / "bad.yaml"
-    p.write_text("augment:\n  lights: 1\n")
-    monkeypatch.setattr(sys, "argv", ["run_train.py", "--config", str(p)])
-    with pytest.raises(ValueError, match="augment.lights"):
-        run_train.main()
+    importlib.import_module(name).main()
 
 
 def test_train_predict_evaluate(tmp_path, monkeypatch, capsys):
@@ -73,14 +65,14 @@ def test_train_predict_evaluate(tmp_path, monkeypatch, capsys):
     shutil.copy(target / "weights/best_miou.pth", copied)
     image = read_image(data / "image/sample_01.png")
     m = load_model(copied, torch.device("cpu"))
-    a = predict(m, image, size=64)["classes"]
+    a = predict(m, image)["classes"]
     load_trained(m, torch.load(target / "weights/best_miou.pth")["model"])
-    np.testing.assert_array_equal(a, predict(m, image, size=64)["classes"])
+    np.testing.assert_array_equal(a, predict(m, image)["classes"])
     matplotlib.use("Agg")
     monkeypatch.setattr("matplotlib.pyplot.show", lambda: None)
     run_script(
         monkeypatch,
-        "03_predict",
+        "predict",
         "--weight",
         str(copied),
         "--image",
@@ -97,7 +89,7 @@ def test_train_predict_evaluate(tmp_path, monkeypatch, capsys):
     )
     run_script(
         monkeypatch,
-        "04_evaluate",
+        "evaluate",
         "--weight",
         str(copied),
         "--images",
@@ -161,7 +153,7 @@ def test_early_rejections(tmp_path, monkeypatch):
     def forbidden(cfg):
         raise AssertionError("model must not be built")
 
-    monkeypatch.setattr(run, "build_model", forbidden)
+    monkeypatch.setattr(pipeline, "build_model", forbidden)
     data = tmp_path / "data"
     write(data)
     target = tmp_path / "run"
@@ -172,7 +164,7 @@ def test_early_rejections(tmp_path, monkeypatch):
     (data / "image/sample_01.png").unlink()
     (data / "mask/sample_01.png").unlink()
     with pytest.raises(RuntimeError, match="missing"):
-        run.train(resume=target / "weights/last.train.pth")
+        pipeline.train(resume=target / "weights/last.train.pth")
 
 
 def test_train_and_resume_paths_use_project_root(tmp_path, monkeypatch):
@@ -185,11 +177,11 @@ def test_train_and_resume_paths_use_project_root(tmp_path, monkeypatch):
     monkeypatch.setattr("src.config.ROOT", root)
     use_model(monkeypatch)
     monkeypatch.chdir(tmp_path)
-    target = run.train(runs="run", device=torch.device("cpu"))
+    target = pipeline.train(runs="run", device=torch.device("cpu"))
     assert target.parent == root / "run"
     weights = target / "weights/last.train.pth"
     assert (
-        run.train(resume=weights.relative_to(root), device=torch.device("cpu"))
+        pipeline.train(resume=weights.relative_to(root), device=torch.device("cpu"))
         == target
     )
     assert torch.load(weights)["step"] == 1

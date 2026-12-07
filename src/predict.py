@@ -20,7 +20,8 @@ class Tile:
     overlap_right: int = 0
 
 
-def plan_axis(length, count, overlap):
+def plan_axis(length, count):
+    overlap = 1 / 3
     if count == 1:
         return [(0, length, 0, 0)]
     extent = math.ceil(length / (count - (count - 1) * overlap))
@@ -38,11 +39,11 @@ def plan_axis(length, count, overlap):
     return planned
 
 
-def plan_tiles(height, width, grid, overlap):
+def plan_tiles(height, width, grid):
     return [
         Tile(top, left, bottom, right, before_y, before_x, after_y, after_x)
-        for top, bottom, before_y, after_y in plan_axis(height, grid, overlap)
-        for left, right, before_x, after_x in plan_axis(width, grid, overlap)
+        for top, bottom, before_y, after_y in plan_axis(height, grid)
+        for left, right, before_x, after_x in plan_axis(width, grid)
     ]
 
 
@@ -68,17 +69,14 @@ def infer(model, tensors, device):
     return logits.float().cpu().numpy()
 
 
-def predict_tiles(model, image, grid, size, overlap, batch_size, device):
+def predict_tiles(model, image, grid, device):
     height, width = image.shape
-    tiles = plan_tiles(height, width, grid, overlap)
+    tiles = plan_tiles(height, width, grid)
     merged = np.zeros((model.num_classes, height, width), dtype=np.float32)
     weight = np.zeros((height, width), dtype=np.float32)
-    for start in range(0, len(tiles), batch_size):
-        chunk = tiles[start : start + batch_size]
-        fitted = [
-            fit_image(image[t.top : t.bottom, t.left : t.right], size=size)
-            for t in chunk
-        ]
+    for start in range(0, len(tiles), 2):
+        chunk = tiles[start : start + 2]
+        fitted = [fit_image(image[t.top : t.bottom, t.left : t.right]) for t in chunk]
         logits = infer(model, [tensor for tensor, _ in fitted], device)
         for tile, (_, fit), logit in zip(chunk, fitted, logits):
             blend = weigh_tile(tile)
@@ -89,33 +87,18 @@ def predict_tiles(model, image, grid, size, overlap, batch_size, device):
 
 
 @torch.inference_mode()
-def predict(
-    model,
-    image,
-    *,
-    size=1024,
-    tiles=(1,),
-    overlap=1 / 3,
-    tile_batch=2,
-):
+def predict(model, image, tiles=(1,)):
     if not tiles or min(tiles) <= 0:
         raise ValueError("tiles must contain positive integers")
-    if tile_batch <= 0:
-        raise ValueError("tile_batch must be positive")
-    if not 1 / 3 <= overlap < 1.0:
-        raise ValueError("overlap must be in [1/3, 1)")
-    if model.training:
-        model.eval()
+    model.eval()
     device = next(model.parameters()).device
     total = np.zeros((model.num_classes, *image.shape), dtype=np.float32)
     for grid in tiles:
         if grid == 1:
-            tensor, fit = fit_image(image, size=size)
+            tensor, fit = fit_image(image)
             total += restore_logits(infer(model, [tensor], device)[0], fit)
         else:
-            total += predict_tiles(
-                model, image, grid, size, overlap, tile_batch, device
-            )
+            total += predict_tiles(model, image, grid, device)
     logits = total / len(tiles)
     probs = np.exp(logits - logits.max(axis=0))
     probs /= probs.sum(axis=0)

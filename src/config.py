@@ -1,6 +1,7 @@
 from dataclasses import asdict, dataclass, fields, is_dataclass
 from math import isfinite
 from pathlib import Path
+
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -107,37 +108,10 @@ class Config:
     loss: Loss
 
 
-def build_config(kind, values, prefix=""):
-    if not isinstance(values, dict):
-        raise ValueError(f"{prefix or 'config'}: expected mapping")
-    names = {f.name for f in fields(kind)}
-    unknown = [key for key in values if key not in names]
-    if unknown:
-        path = f"{prefix}.{unknown[0]}" if prefix else unknown[0]
-        raise ValueError(f"{path}: unknown key")
-    parsed = {}
-    for f in fields(kind):
-        path = f"{prefix}.{f.name}" if prefix else f.name
-        if f.name not in values:
-            raise ValueError(f"{path}: missing key")
-        value = values[f.name]
-        if is_dataclass(f.type):
-            parsed[f.name] = build_config(f.type, value, path)
-            continue
-        valid = type(value) is f.type
-        if f.type is float:
-            valid = type(value) in (int, float) and isfinite(value)
-        if f.type is list:
-            valid = (
-                isinstance(value, list)
-                and len(value) == 2
-                and all(type(x) in (int, float) and isfinite(x) for x in value)
-                and 0 < value[0] <= value[1]
-            )
-        if not valid:
-            raise ValueError(f"{path}: invalid type or value {value!r}")
-        parsed[f.name] = value
-    return kind(**parsed)
+def load_config(path=None):
+    if path is None:
+        return parse_config({})
+    return parse_config(yaml.safe_load(resolve(path).read_text()))
 
 
 def parse_config(values):
@@ -190,12 +164,6 @@ def parse_config(values):
     return cfg
 
 
-def load_config(path=None):
-    if path is None:
-        return parse_config({})
-    return parse_config(yaml.safe_load(resolve(path).read_text()))
-
-
 def merge_config(base, override):
     if not isinstance(override, dict):
         raise ValueError("config: expected mapping")
@@ -204,6 +172,39 @@ def merge_config(base, override):
             merge_config(base[key], value)
         else:
             base[key] = value
+
+
+def build_config(kind, values, prefix=""):
+    if not isinstance(values, dict):
+        raise ValueError(f"{prefix or 'config'}: expected mapping")
+    names = {f.name for f in fields(kind)}
+    unknown = [key for key in values if key not in names]
+    if unknown:
+        path = f"{prefix}.{unknown[0]}" if prefix else unknown[0]
+        raise ValueError(f"{path}: unknown key")
+    parsed = {}
+    for f in fields(kind):
+        path = f"{prefix}.{f.name}" if prefix else f.name
+        if f.name not in values:
+            raise ValueError(f"{path}: missing key")
+        value = values[f.name]
+        if is_dataclass(f.type):
+            parsed[f.name] = build_config(f.type, value, path)
+            continue
+        valid = type(value) is f.type
+        if f.type is float:
+            valid = type(value) in (int, float) and isfinite(value)
+        if f.type is list:
+            valid = (
+                isinstance(value, list)
+                and len(value) == 2
+                and all(type(x) in (int, float) and isfinite(x) for x in value)
+                and 0 < value[0] <= value[1]
+            )
+        if not valid:
+            raise ValueError(f"{path}: invalid type or value {value!r}")
+        parsed[f.name] = value
+    return kind(**parsed)
 
 
 def resolve(path):

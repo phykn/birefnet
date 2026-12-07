@@ -16,7 +16,7 @@ data/
 
 - Images and masks pair by filename stem, for example `000201.jpg` ↔ `000201.png`.
 - The default [`config.yaml`](../config.yaml) trains on `data/train/` and holds out `data.valid_ratio` (10%) of it for validation.
-- `data/test/` is never used in training. Score it with `scripts/04_evaluate.py`.
+- `data/test/` is never used in training. Score it with `evaluate.py`.
 
 ## Classes
 

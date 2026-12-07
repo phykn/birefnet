@@ -3,9 +3,7 @@ import random
 from pathlib import Path
 
 
-def write_split_csv(
-    splits: dict[str, list[tuple[str, ...]]], run_dir: str | Path
-) -> None:
+def write_split_csv(splits, run_dir):
     for name in ("train", "valid"):
         pairs = splits[name]
         path = Path(run_dir) / f"{name}.csv"
@@ -15,18 +13,14 @@ def write_split_csv(
             writer.writerows(tuple(Path(p).name for p in pair) for pair in pairs)
 
 
-def split_pairs(
-    pairs: list[tuple[str, ...]], valid_ratio: float, seed: int = 0
-) -> dict[str, list[tuple[str, ...]]]:
+def split_pairs(pairs, valid_ratio):
     pairs = list(pairs)
-    random.Random(seed).shuffle(pairs)
+    random.Random(0).shuffle(pairs)
     valid_n = min(len(pairs) - 1, max(1, round(len(pairs) * valid_ratio)))
     return {"valid": pairs[:valid_n], "train": pairs[valid_n:]}
 
 
-def read_split_csv(
-    pairs: list[tuple[str, ...]], run_dir: str | Path
-) -> dict[str, list[tuple[str, ...]]]:
+def read_split_csv(pairs, run_dir):
     available = {tuple(Path(p).name for p in pair): pair for pair in pairs}
     width = len(pairs[0])
     groups = {}

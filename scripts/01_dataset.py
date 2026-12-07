@@ -4,9 +4,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._draw import make_row, show
 from src.config import load_config, resolve
 from src.data.io import pair_files, read_sample
+from src.draw import make_row, show
 
 
 def main():

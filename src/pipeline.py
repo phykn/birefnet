@@ -1,11 +1,13 @@
 import uuid
 from datetime import datetime
+
 import torch
 from torch.utils.data import DataLoader
-from .config import ROOT, load_config, save_config, resolve
-from .data.io import pair_files
-from .data.dataset import MaskDataset
+
+from .config import ROOT, load_config, resolve, save_config
 from .data import split
+from .data.dataset import MaskDataset
+from .data.io import pair_files
 from .device import pick_device
 from .model.checkpoint import SEGMENTATION_HEADS, build_model
 from .train.loss import TrainLoss
@@ -49,19 +51,7 @@ def train(resume=None, config=None, runs=ROOT / "run", device=None):
     model = build_model(cfg).to(device)
     if device.type == "mps":
         model.bb.compile(dynamic=False)
-    heads, rest = [], []
-    for name, param in model.named_parameters():
-        if param.requires_grad:
-            is_head = name.rsplit(".", 1)[0] in SEGMENTATION_HEADS
-            (heads if is_head else rest).append(param)
-    optimizer = torch.optim.AdamW(
-        [
-            {"params": rest},
-            {"params": heads, "lr": cfg.train.lr * cfg.train.head_lr_scale},
-        ],
-        lr=cfg.train.lr,
-        weight_decay=cfg.train.weight_decay,
-    )
+    optimizer = build_optimizer(model, cfg)
     scheduler = cosine_schedule(
         optimizer, cfg.train.steps, cfg.train.min_lr, cfg.train.warmup
     )
@@ -93,3 +83,19 @@ def train(resume=None, config=None, runs=ROOT / "run", device=None):
     trainer.train()
     print(f"Training finished: {run_dir}")
     return run_dir
+
+
+def build_optimizer(model, cfg):
+    heads, rest = [], []
+    for name, param in model.named_parameters():
+        if param.requires_grad:
+            is_head = name.rsplit(".", 1)[0] in SEGMENTATION_HEADS
+            (heads if is_head else rest).append(param)
+    return torch.optim.AdamW(
+        [
+            {"params": rest},
+            {"params": heads, "lr": cfg.train.lr * cfg.train.head_lr_scale},
+        ],
+        lr=cfg.train.lr,
+        weight_decay=cfg.train.weight_decay,
+    )

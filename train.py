@@ -1,6 +1,6 @@
 import argparse
 
-from src.run import train
+from src.pipeline import train
 
 
 def main():

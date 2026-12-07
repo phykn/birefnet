@@ -2,16 +2,16 @@ import pytest
 import torch
 
 from src.model import Output
-from tests.helpers import trainer
+from tests.helpers import make_trainer
 
 
 def test_resume(tmp_path):
-    t = trainer(tmp_path)
+    t = make_trainer(tmp_path)
     t.step()
     t.best_miou = 0.5
     t.save()
     expected = {k: v.clone() for k, v in t.model.state_dict().items()}
-    restored = trainer(tmp_path)
+    restored = make_trainer(tmp_path)
     restored.resume(tmp_path / "weights/last.train.pth")
     assert restored.global_step == 1 and restored.best_miou == 0.5
     assert restored.scheduler.state_dict() == t.scheduler.state_dict()
@@ -28,7 +28,7 @@ def test_resume(tmp_path):
 
 
 def test_nonfinite(tmp_path):
-    t = trainer(tmp_path)
+    t = make_trainer(tmp_path)
     t.train_loader[0]["image"].fill_(float("nan"))
     with pytest.raises(FloatingPointError, match="step 1"):
         t.step()
@@ -57,7 +57,7 @@ class HalvingScaler:
 
 
 def test_skipped_step(tmp_path):
-    t = trainer(tmp_path)
+    t = make_trainer(tmp_path)
     t.scaler = HalvingScaler()
     before = {k: v.clone() for k, v in t.ema.params.items()}
     schedule = t.scheduler.last_epoch
@@ -68,7 +68,7 @@ def test_skipped_step(tmp_path):
 
 
 def test_skipped_limit(tmp_path, monkeypatch):
-    t = trainer(tmp_path)
+    t = make_trainer(tmp_path)
     monkeypatch.setattr(t, "step", lambda: ({"loss": 1.0}, False))
     t.cfg.train.steps = 1
     with pytest.raises(FloatingPointError, match="16 consecutive"):
@@ -93,7 +93,7 @@ class CountingModel(torch.nn.Module):
 
 def test_teacher_ramp_and_shared_features(tmp_path):
     m = CountingModel()
-    t = trainer(tmp_path, m)
+    t = make_trainer(tmp_path, m)
     t.cfg.loss.teacher = 0.3
     t.cfg.loss.teacher_start = 10
     shares = []

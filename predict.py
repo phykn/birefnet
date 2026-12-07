@@ -1,14 +1,12 @@
 import argparse
-import sys
 from pathlib import Path
 
 import numpy as np
 import torch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._draw import colorize, overlay, show
 from src.data.io import read_image, read_sample
 from src.device import pick_device
+from src.draw import colorize, overlay, show
 from src.model.checkpoint import load_model
 from src.predict import predict
 

@@ -6,11 +6,11 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._draw import make_row, show
 from src.config import load_config, resolve
 from src.data.dataset import MaskDataset
 from src.data.io import pair_files
 from src.data.model_input import MEAN, STD
+from src.draw import make_row, show
 
 
 def main():

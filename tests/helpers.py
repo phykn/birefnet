@@ -53,7 +53,7 @@ def make_loss(classes=4, **loss):
     return TrainLoss(cfg)
 
 
-def trainer(tmp_path, model=None):
+def make_trainer(tmp_path, model=None):
     cfg = load_config()
     cfg.train.steps = 4
     cfg.train.warmup = 0

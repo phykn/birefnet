@@ -44,7 +44,7 @@ def test_override(tmp_path):
     expected = asdict(load_config())
     expected["train"]["crop"] = 512
     assert asdict(load_config(p)) == expected
-    assert resolve("weight/a").is_absolute()
+    assert resolve("weights/a").is_absolute()
 
 
 def test_config_paths_use_project_root(tmp_path, monkeypatch):

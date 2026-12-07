@@ -9,11 +9,7 @@ from tqdm import tqdm
 from ..config import parse_config
 from ..device import autocast, pick_amp_dtype
 from ..evaluate import evaluate
-from ..model.checkpoint import (
-    load_trained,
-    pack_checkpoint,
-    write_checkpoint,
-)
+from ..model.checkpoint import load_trained, pack_checkpoint, write_checkpoint
 from .ema import EMA
 
 
@@ -86,8 +82,7 @@ class Trainer:
             self.writer.close()
 
     def step(self):
-        if not self.model.training:
-            self.model.train()
+        self.model.train()
         self.optimizer.zero_grad(set_to_none=True)
         accum = self.cfg.train.accum
         share = self.teacher_share()
