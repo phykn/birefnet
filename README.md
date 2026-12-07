@@ -6,7 +6,6 @@
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/pytorch-2.10%2B-EE4C2C?logo=pytorch&logoColor=white)
-![Devices](https://img.shields.io/badge/device-CUDA%2C%20MPS%2C%20CPU-555555)
 
 </div>
 
@@ -16,6 +15,7 @@
 - Grayscale input and SEM-style augmentations: gamma, uneven illumination, blur, noise.
 - Learns from sparse brush labels and imperfect AI masks together.
 - Trains at 1024 × 1024 and predicts large images with overlapping tiles.
+- Runs on CUDA, Apple MPS, or CPU.
 
 ## Quick start
 
