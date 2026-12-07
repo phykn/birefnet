@@ -6,7 +6,7 @@
 
 ![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/pytorch-2.10%2B-EE4C2C?logo=pytorch&logoColor=white)
-![Devices](https://img.shields.io/badge/device-CUDA%20%7C%20Apple%20MPS%20%7C%20CPU-555555)
+![Devices](https://img.shields.io/badge/device-CUDA%2C%20MPS%2C%20CPU-555555)
 
 </div>
 
@@ -79,8 +79,8 @@ Set `data.label_dir` to that folder. `scripts/00_synthetic.py` makes synthetic d
 .venv/bin/python -m pytest -q
 ```
 
-## References
+## Credits
 
-1. P. Zheng, D. Gao, D.-P. Fan, L. Liu, J. Laaksonen, W. Ouyang, and N. Sebe, "Bilateral Reference for High-Resolution Dichotomous Image Segmentation," *CAAI Artificial Intelligence Research*, 2024. [[code]](https://github.com/ZhengPeng7/BiRefNet)
-2. Z. Liu, Y. Lin, Y. Cao, H. Hu, Y. Wei, Z. Zhang, S. Lin, and B. Guo, "Swin Transformer: Hierarchical Vision Transformer using Shifted Windows," in *Proc. IEEE/CVF ICCV*, 2021. [[code]](https://github.com/microsoft/Swin-Transformer)
-3. H. Dong, K. Song, Y. He, J. Xu, Y. Yan, and Q. Meng, "PGA-Net: Pyramid Feature Fusion and Global Context Attention Network for Automated Surface Defect Detection," *IEEE Trans. Industrial Informatics*, 2020. (NEU-Seg dataset) [[data]](https://github.com/DHW-Master/NEU_Seg)
+- [BiRefNet](https://github.com/ZhengPeng7/BiRefNet) by Zheng et al. provides the architecture and pretrained weights.
+- [Swin Transformer](https://github.com/microsoft/Swin-Transformer) by Liu et al. is the backbone.
+- [NEU-Seg](https://github.com/DHW-Master/NEU_Seg) by Dong et al. is the example dataset.
