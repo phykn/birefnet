@@ -52,12 +52,14 @@ Each run saves its config, data split, logs, and checkpoints to `run/RUN_ID/`. U
 
 ```bash
 .venv/bin/python predict.py --weight run/RUN_ID/weights/best_miou.pth \
-  --image data/test/image/000001.jpg --tiles 1 3
+  --image data/test/image/000001.jpg --tiles 1 2
+.venv/bin/python predict.py --weight run/RUN_ID/weights/best_miou.pth \
+  --image data/test/image --out predictions
 .venv/bin/python evaluate.py --weight run/RUN_ID/weights/best_miou.pth \
   --images data/test/image --masks data/test/mask
 ```
 
-`--tiles 1 3` averages the whole image with a 3 × 3 tile grid. Evaluation reports mIoU, per-class IoU, and pixel accuracy.
+`predict.py` prints each class's area fraction, such as porosity, for every image. With one image it opens a plot; with `--out` it saves palette PNG class maps. `--tiles 1 2` averages the whole image with a 2 × 2 tile grid; keep the grid within the `augment.zoom` range the model trained on. Evaluation reports mIoU, per-class IoU, true and predicted area per class, and pixel accuracy.
 
 ## Brush labels and AI masks
 

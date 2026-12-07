@@ -23,6 +23,8 @@ def compute_scores(confusion):
     return {
         "miou": float(iou.nanmean()),
         **{f"class_{i}_iou": float(v) for i, v in enumerate(iou)},
+        **{f"class_{i}_true_area": float(v / total) for i, v in enumerate(true)},
+        **{f"class_{i}_pred_area": float(v / total) for i, v in enumerate(pred)},
         "pixel_accuracy": float(hit.sum() / total) if total else float("nan"),
     }
 

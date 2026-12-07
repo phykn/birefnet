@@ -6,6 +6,7 @@ import matplotlib
 import numpy as np
 import pytest
 import torch
+from PIL import Image
 from tensorboard.backend.event_processing.event_accumulator import EventAccumulator
 
 from src import pipeline
@@ -101,6 +102,24 @@ def test_train_predict_evaluate(tmp_path, monkeypatch, capsys):
     )
     out = capsys.readouterr().out
     assert "pairs: 4" in out and "pixel_accuracy:" in out
+    assert "class_0_pred_area:" in out
+    maps = tmp_path / "maps"
+    run_script(
+        monkeypatch,
+        "predict",
+        "--weight",
+        str(copied),
+        "--image",
+        str(data / "image"),
+        "--out",
+        str(maps),
+        "--device",
+        "cpu",
+    )
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 4 and lines[0].startswith("sample_01.png class_0=")
+    saved = np.asarray(Image.open(maps / "sample_01.png"))
+    np.testing.assert_array_equal(saved, a)
 
 
 def test_train_with_labels(tmp_path, monkeypatch):

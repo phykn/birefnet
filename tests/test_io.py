@@ -14,9 +14,11 @@ def test_io(tmp_path):
     assert len(data) == 4
     image, mask = read_sample(data[0], 4)
     assert image.ndim == 2 and mask.max() == 3
-    p = tmp_path / "deep.tif"
-    Image.fromarray(np.array([[0, 32768, 65535]], np.uint16)).save(p)
-    assert read_image(p).tolist() == [[0, 128, 255]]
+    ramp = np.linspace(1000, 1400, 64 * 64).reshape(64, 64)
+    for dtype in (np.uint16, np.int32, np.float32):
+        p = tmp_path / f"deep_{np.dtype(dtype).name}.tif"
+        Image.fromarray(ramp.astype(dtype)).save(p)
+        assert len(np.unique(read_image(p))) > 100
     Image.fromarray(np.full(image.shape, 7, np.uint8)).save(data[0][1])
     with pytest.raises(ValueError, match="sample_01"):
         read_sample(data[0], 4)

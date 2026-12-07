@@ -4,13 +4,13 @@ import cv2
 import numpy as np
 from PIL import Image
 
+from .model_input import stretch_contrast
+
 
 def read_image(path):
     with Image.open(path) as image:
-        if image.mode.startswith("I;16"):
-            values = np.asarray(image)
-            scaled = values.astype(np.float64) / np.iinfo(values.dtype).max * 255.0
-            return np.rint(scaled).astype(np.uint8)
+        if image.mode.startswith("I") or image.mode == "F":
+            return stretch_contrast(np.asarray(image, dtype=np.float32))
         return cv2.cvtColor(np.asarray(image.convert("RGB")), cv2.COLOR_RGB2GRAY)
 
 
